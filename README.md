@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PMR SERVICE Website
 
-## Getting Started
+Marketing website for PMR SERVICE, built with Next.js (App Router), TypeScript and Tailwind CSS v4.
+It is a standalone project and does not touch the existing PMR SERVICE app.
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm start   # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Edit content: `src/config/site.ts`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Everything you are likely to change lives in one file:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `registrationUrls`: sign-up links for **Retailer**, **Distributor**, **Super Distributor**, plus the partner login link. These are placeholders: replace them with the real URLs from the PMR SERVICE app.
+- `plans`: plan names, prices, features and the highlighted plan (placeholder prices).
+- `site.contact` and `site.social`: phone, WhatsApp, email, address, hours, social links (placeholders).
+- `stats`, `testimonials`, `faqs`: placeholder figures and sample testimonials. Replace with real data before going live.
 
-## Learn More
+## Logo
 
-To learn more about Next.js, take a look at the following resources:
+The logo is temporary and text-based (`src/components/Logo.tsx`). To use the real logo, put the image in `public/` and replace the markup in that component with `next/image`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Sections
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Navbar · Hero · Services marquee · Services · About / business hub · Platform features · How it works · Stats · Registration plans · Testimonials · CTA banner · FAQ · Contact · Footer
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Works on Vercel or any Node host (`npm run build && npm start`). The page is fully static.
