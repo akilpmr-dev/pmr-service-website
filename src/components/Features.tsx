@@ -1,23 +1,26 @@
-import { BarChart3, CheckCircle2, Clock, Gift, Lock, MonitorSmartphone, Network, Users, Wallet } from "lucide-react";
+import { BadgeCheck, CheckCircle2, Lock, Network, Search } from "lucide-react";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 
+// Only what docs/WEBSITE_INTEGRATION.md documents (§5, §7, §9, §12).
 const features = [
-  { icon: Wallet, title: "Smart wallet", desc: "Top up instantly and track every credit and debit in a live ledger." },
-  { icon: BarChart3, title: "Detailed reports", desc: "Daily, monthly and service-wise reports you can download anytime." },
-  { icon: Network, title: "Partner hierarchy", desc: "Manage retailers and distributors under you with clear commission flows." },
-  { icon: Lock, title: "Secure by design", desc: "OTP login, encrypted data and role-based access for every user." },
-  { icon: Gift, title: "Coupons & offers", desc: "Buy service coupons in bulk and unlock seasonal partner offers." },
-  { icon: Clock, title: "Fast processing", desc: "Automated workflows keep turnaround time short and predictable." },
-  { icon: Users, title: "Human support", desc: "Real people on phone and WhatsApp who speak your language." },
-  { icon: MonitorSmartphone, title: "Works everywhere", desc: "Use the portal on desktop, tablet or mobile without installing anything." },
+  { icon: Network, title: "Partner hierarchy", desc: "Retailers, Distributors and Super Distributors, each placed in the network by PMR SERVICES." },
+  { icon: BadgeCheck, title: "Checked payments", desc: "Every registration payment is checked by PMR SERVICES before it is approved." },
+  { icon: Search, title: "Online status check", desc: "Follow your registration with your reference number and mobile number." },
+  { icon: Lock, title: "Private by design", desc: "Payment screenshots are stored privately and are never shown publicly." },
 ];
 
 const points = [
-  "Automated application workflows",
-  "Real-time wallet and commission tracking",
-  "Multi-level partner network",
-  "Dedicated onboarding assistance",
+  "Three partner levels",
+  "Partner ID issued after verification",
+  "Online registration status check",
+  "Login details shared on WhatsApp",
+];
+
+const levels = [
+  { name: "Super Distributor", id: "SD-0001", where: "Directly under PMR" },
+  { name: "Distributor", id: "DS-00001", where: "Under PMR or a Super Distributor" },
+  { name: "Retailer", id: "PMRC-00001", where: "Under PMR, a Distributor or a Super Distributor" },
 ];
 
 export default function Features() {
@@ -25,15 +28,16 @@ export default function Features() {
     <section id="features" className="relative py-24 sm:py-32">
       <div className="pointer-events-none absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent" />
       <div className="mx-auto max-w-7xl px-6">
-        {/* About / business hub */}
+        {/* About / partner network */}
         <div className="mb-28 grid items-center gap-14 lg:grid-cols-2">
           <Reveal>
             <span className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300">Why PMR SERVICE</span>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              A complete business hub for <span className="text-gradient">digital entrepreneurs</span>
+              A partner network with <span className="text-gradient">three partner levels</span>
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-slate-400">
-              PMR SERVICE gives local shops and entrepreneurs the tools to serve customers professionally. From your first transaction to managing a network of hundreds of retailers, the platform grows with you.
+              PMR SERVICE works with partners at three levels: Retailers, Distributors and Super Distributors. Each partner receives a
+              Partner ID once their registration payment has been verified.
             </p>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2">
               {points.map((p) => (
@@ -47,54 +51,35 @@ export default function Features() {
               <a href="#plans" className="bg-brand-gradient rounded-full px-6 py-3 font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:brightness-110">
                 View plans
               </a>
-              <a href="#contact" className="rounded-full border border-white/15 px-6 py-3 font-semibold text-white transition hover:bg-white/5">
-                Talk to us
+              <a href="#faq" className="rounded-full border border-white/15 px-6 py-3 font-semibold text-white transition hover:bg-white/5">
+                Read the FAQ
               </a>
             </div>
           </Reveal>
           <Reveal delay={150} className="relative">
             <div className="absolute inset-0 -z-10 rounded-[2rem] bg-brand-gradient opacity-20 blur-3xl" />
             <div className="gradient-border rounded-[2rem] p-8">
-              <p className="text-sm font-semibold text-slate-400">Your network at a glance</p>
-              <div className="mt-6 space-y-5">
-                {[
-                  ["Super Distributor", "Regional leader", 100],
-                  ["Distributors", "24 active", 72],
-                  ["Retailers", "318 active", 88],
-                ].map(([t, s, w]) => (
-                  <div key={t as string}>
-                    <div className="flex justify-between text-sm">
-                      <span className="font-medium text-white">{t}</span>
-                      <span className="text-slate-500">{s}</span>
+              <p className="text-sm font-semibold text-slate-400">Partner levels and Partner ID formats</p>
+              <ol className="mt-6 space-y-4">
+                {levels.map((l, i) => (
+                  <li key={l.name} className="rounded-2xl bg-white/5 p-5" style={{ marginLeft: `${i * 1.25}rem` }}>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="font-semibold text-white">{l.name}</span>
+                      <span className="font-mono text-sm text-indigo-300">{l.id}</span>
                     </div>
-                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/5">
-                      <div className="bg-brand-gradient h-full rounded-full" style={{ width: `${w}%` }} />
-                    </div>
-                  </div>
+                    <p className="mt-1 text-sm text-slate-500">{l.where}</p>
+                  </li>
                 ))}
-              </div>
-              <div className="mt-8 grid grid-cols-2 gap-4">
-                <div className="rounded-2xl bg-white/5 p-5">
-                  <p className="text-xs text-slate-500">Network earnings</p>
-                  <p className="mt-1 font-display text-2xl font-bold text-white">₹1.86L</p>
-                  <p className="text-xs text-emerald-400">▲ 18% this month</p>
-                </div>
-                <div className="rounded-2xl bg-white/5 p-5">
-                  <p className="text-xs text-slate-500">Success rate</p>
-                  <p className="mt-1 font-display text-2xl font-bold text-white">99.2%</p>
-                  <p className="text-xs text-emerald-400">▲ Stable</p>
-                </div>
-              </div>
-              <p className="mt-4 text-center text-[11px] text-slate-600">Illustrative dashboard preview</p>
+              </ol>
             </div>
           </Reveal>
         </div>
 
         <SectionHeading
-          eyebrow="Platform"
-          title="Built for speed,"
-          highlight="designed for trust"
-          subtitle="Powerful tools that make running a digital service business simple."
+          eyebrow="Registration"
+          title="Built for"
+          highlight="clear, checked registrations"
+          subtitle="How PMR SERVICE handles your Partner ID registration."
         />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {features.map(({ icon: Icon, title, desc }, i) => (

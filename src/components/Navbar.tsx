@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Menu, Phone, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import Logo from "./Logo";
-import { navLinks, registrationUrls, site } from "@/config/site";
+import { navLinks } from "@/config/site";
+import { integration } from "@/config/integration";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -18,14 +19,6 @@ export default function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <div className="hidden bg-brand-gradient text-xs text-white/90 sm:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-1.5">
-          <span>Trusted digital services partner for retailers across India</span>
-          <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="flex items-center gap-1.5 font-medium hover:text-white">
-            <Phone className="h-3.5 w-3.5" /> {site.contact.phone} · {site.contact.hours}
-          </a>
-        </div>
-      </div>
       <nav
         className={`transition-all duration-300 ${
           scrolled ? "glass shadow-xl shadow-black/30" : "bg-transparent"
@@ -33,7 +26,7 @@ export default function Navbar() {
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
           <Logo />
-          <ul className="hidden items-center gap-8 lg:flex">
+          <ul className="hidden items-center gap-6 xl:gap-8 lg:flex">
             {navLinks.map((l) => (
               <li key={l.href}>
                 <a
@@ -46,11 +39,13 @@ export default function Navbar() {
             ))}
           </ul>
           <div className="hidden items-center gap-3 lg:flex">
-            <a href={registrationUrls.login} className="rounded-full px-4 py-2 text-sm font-semibold text-slate-200 transition hover:text-white">
-              Login
-            </a>
+            {integration.loginUrl && (
+              <a href={integration.loginUrl} className="rounded-full px-4 py-2 text-sm font-semibold text-slate-200 transition hover:text-white">
+                Login
+              </a>
+            )}
             <a
-              href="#plans"
+              href="#register"
               className="bg-brand-gradient rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:shadow-indigo-500/50 hover:brightness-110"
             >
               Register now
@@ -74,11 +69,13 @@ export default function Navbar() {
                 {l.label}
               </a>
             ))}
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <a href={registrationUrls.login} className="rounded-full border border-white/15 py-2.5 text-center text-sm font-semibold text-white">
-                Login
-              </a>
-              <a href="#plans" onClick={() => setOpen(false)} className="bg-brand-gradient rounded-full py-2.5 text-center text-sm font-semibold text-white">
+            <div className={`mt-3 grid gap-3 ${integration.loginUrl ? "grid-cols-2" : "grid-cols-1"}`}>
+              {integration.loginUrl && (
+                <a href={integration.loginUrl} className="rounded-full border border-white/15 py-2.5 text-center text-sm font-semibold text-white">
+                  Login
+                </a>
+              )}
+              <a href="#register" onClick={() => setOpen(false)} className="bg-brand-gradient rounded-full py-2.5 text-center text-sm font-semibold text-white">
                 Register
               </a>
             </div>

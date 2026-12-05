@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Sora } from "next/font/google";
 import { site } from "@/config/site";
+import { product } from "@/config/product";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -14,10 +15,10 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: `${site.name} | Retailer, Distributor & Super Distributor Portal`,
+  title: `${product.name} ${product.version} | ${product.type}`,
   description: site.description,
   openGraph: {
-    title: site.name,
+    title: `${product.name} ${product.version}`,
     description: site.description,
     type: "website",
   },

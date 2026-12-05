@@ -1,12 +1,14 @@
-import { ArrowRight, Check, Crown, Store, Network } from "lucide-react";
+import { Check, Crown, Store, Network } from "lucide-react";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
-import { plans, registrationUrls, type PlanId } from "@/config/site";
+import { plans, type PlanId } from "@/config/site";
+import PlanPrice from "./registration/PlanPrice";
+import RegisterButton from "./registration/RegisterButton";
 
 const icons: Record<PlanId, typeof Store> = {
   retailer: Store,
   distributor: Network,
-  superDistributor: Crown,
+  super_distributor: Crown,
 };
 
 export default function Plans() {
@@ -18,7 +20,7 @@ export default function Plans() {
           eyebrow="Registration plans"
           title="Choose the plan that"
           highlight="fits your ambition"
-          subtitle="Simple one-time pricing. Upgrade anytime as your business grows."
+          subtitle="One-time Partner ID fee, shown live from PMR SERVICES. Pick a plan to start your registration."
         />
         <div className="grid items-stretch gap-6 lg:grid-cols-3">
           {plans.map((plan, i) => {
@@ -45,9 +47,8 @@ export default function Plans() {
                     <h3 className="font-display text-xl font-bold text-white">{plan.name}</h3>
                   </div>
                   <p className="mt-4 text-sm text-slate-400">{plan.audience}</p>
-                  <div className="mt-6 flex items-baseline gap-2">
-                    <span className="font-display text-5xl font-extrabold tracking-tight text-white">{plan.price}</span>
-                    <span className="text-sm text-slate-500">{plan.period}</span>
+                  <div className="mt-6 flex min-h-12 items-baseline gap-2">
+                    <PlanPrice type={plan.id} />
                   </div>
                   <ul className="mt-8 flex-1 space-y-3.5">
                     {plan.features.map((f) => (
@@ -59,24 +60,22 @@ export default function Plans() {
                       </li>
                     ))}
                   </ul>
-                  <a
-                    href={registrationUrls[plan.id]}
+                  <RegisterButton
+                    type={plan.id}
+                    label={`Register as ${plan.name}`}
                     className={`group mt-10 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-semibold transition ${
                       hi
                         ? "bg-brand-gradient text-white shadow-lg shadow-indigo-600/40 hover:brightness-110"
                         : "border border-white/15 bg-white/5 text-white hover:border-indigo-400/50 hover:bg-indigo-500/10"
                     }`}
-                  >
-                    Register as {plan.name}
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </a>
+                  />
                 </div>
               </Reveal>
             );
           })}
         </div>
         <p className="mt-10 text-center text-sm text-slate-500">
-          Need help choosing? <a href="#contact" className="font-medium text-indigo-300 hover:text-indigo-200">Talk to our team</a>.
+          Have a question? <a href="#faq" className="font-medium text-indigo-300 hover:text-indigo-200">Read the FAQ</a>.
         </p>
       </div>
     </section>

@@ -1,35 +1,34 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import Marquee from "@/components/Marquee";
-import Services from "@/components/Services";
+import SoftwareTools from "@/components/SoftwareTools";
+import PlatformFeatures from "@/components/PlatformFeatures";
 import Features from "@/components/Features";
 import HowItWorks from "@/components/HowItWorks";
-import Stats from "@/components/Stats";
 import Plans from "@/components/Plans";
-import Testimonials from "@/components/Testimonials";
 import CtaBanner from "@/components/CtaBanner";
 import Faq from "@/components/Faq";
-import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import { PricesProvider } from "@/components/registration/PricesProvider";
+import RegistrationSection from "@/components/registration/RegistrationSection";
+import StatusSection from "@/components/registration/StatusSection";
 
 export default function Home() {
   return (
-    <>
+    <PricesProvider>
       <Navbar />
       <main className="overflow-x-clip">
         <Hero />
-        <Marquee />
-        <Services />
+        <SoftwareTools />
+        <PlatformFeatures />
         <Features />
         <HowItWorks />
-        <Stats />
         <Plans />
-        <Testimonials />
+        <RegistrationSection />
+        <StatusSection />
         <CtaBanner />
         <Faq />
-        <Contact />
       </main>
       <Footer />
-    </>
+    </PricesProvider>
   );
 }

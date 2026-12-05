@@ -13,7 +13,6 @@
   --animate-float: float 7s ease-in-out infinite;
   --animate-float-slow: float 11s ease-in-out infinite;
   --animate-gradient: gradient-x 8s ease infinite;
-  --animate-marquee: marquee 35s linear infinite;
   --animate-pulse-glow: pulse-glow 4s ease-in-out infinite;
 
   @keyframes float {
@@ -23,10 +22,6 @@
   @keyframes gradient-x {
     0%, 100% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
-  }
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
   }
   @keyframes pulse-glow {
     0%, 100% { opacity: 0.55; transform: scale(1); }

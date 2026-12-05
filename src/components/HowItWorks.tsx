@@ -1,19 +1,19 @@
-import { ClipboardList, LayoutDashboard, Rocket, UserPlus } from "lucide-react";
+import { BadgeCheck, ClipboardList, IdCard, Wallet } from "lucide-react";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 
 const steps = [
   { icon: ClipboardList, title: "Choose a plan", desc: "Pick Retailer, Distributor or Super Distributor based on your goals." },
-  { icon: UserPlus, title: "Register & complete KYC", desc: "Fill in your details and upload documents. It takes about 5 minutes." },
-  { icon: LayoutDashboard, title: "Get your login", desc: "Once verified, your account is activated and credentials are sent to you." },
-  { icon: Rocket, title: "Start earning", desc: "Load your wallet, serve customers and earn commission on every service." },
+  { icon: Wallet, title: "Pay & submit", desc: "Pay the Partner ID fee by UPI, then submit your details, UTR and payment screenshot." },
+  { icon: BadgeCheck, title: "Verification", desc: "PMR SERVICES checks your payment and approves your registration." },
+  { icon: IdCard, title: "Get your Partner ID", desc: "Track your status with your reference number. Login details are shared on WhatsApp." },
 ];
 
 export default function HowItWorks() {
   return (
     <section id="how-it-works" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHeading eyebrow="How it works" title="Start in" highlight="four simple steps" subtitle="From sign-up to your first commission, usually within a day." />
+        <SectionHeading eyebrow="How it works" title="Start in" highlight="four simple steps" subtitle="Register online and track your Partner ID with your reference number." />
         <div className="relative grid gap-8 md:grid-cols-2 lg:grid-cols-4">
           <div className="pointer-events-none absolute left-[12%] right-[12%] top-10 hidden h-px bg-gradient-to-r from-blue-500/0 via-indigo-500/50 to-purple-500/0 lg:block" />
           {steps.map(({ icon: Icon, title, desc }, i) => (

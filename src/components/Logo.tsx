@@ -10,9 +10,6 @@ export default function Logo({ className = "" }: { className?: string }) {
         <span className="font-display text-lg font-bold tracking-tight text-white">
           PMR <span className="text-gradient">SERVICE</span>
         </span>
-        <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.22em] text-slate-400">
-          Digital · Fintech
-        </span>
       </span>
     </a>
   );

@@ -1,174 +1,114 @@
 /**
  * PMR SERVICE website configuration.
  *
- * Edit this one file to change registration links, plan prices,
- * contact details and stats. No other code changes are needed.
+ * Edit this file to change plan features and FAQs.
+ * Partner ID prices are NOT set here: they are loaded live from the
+ * partner-id API (docs/WEBSITE_INTEGRATION.md §3).
  */
 
 /**
- * Registration links for each plan.
- * Replace these placeholders with the real sign-up URLs from the
- * existing PMR SERVICE app when they are ready.
+ * Registration now happens on this site (#register) through the existing
+ * partner-id API. See src/config/integration.ts for the API settings and the
+ * optional partner login URL. No registration or login URL is invented here.
  */
-export const registrationUrls = {
-  retailer: "https://app.pmrservice.example/register?plan=retailer",
-  distributor: "https://app.pmrservice.example/register?plan=distributor",
-  superDistributor:
-    "https://app.pmrservice.example/register?plan=super-distributor",
-  login: "https://app.pmrservice.example/login",
-} as const;
 
 export const site = {
   name: "PMR SERVICE",
-  tagline: "Digital services & fintech partner network",
   copyrightYear: 2026,
   description:
-    "PMR SERVICE helps retailers, distributors and super distributors deliver PAN, Aadhaar, AEPS, money transfer, recharge and bill payment services from one secure portal.",
-  // Placeholder contact details: replace with real ones.
-  contact: {
-    phone: "+91 90000 00000",
-    whatsapp: "+91 90000 00000",
-    email: "support@pmrservice.example",
-    address: "Your office address, City, Tamil Nadu, India",
-    hours: "Mon – Sat, 9:00 AM – 8:00 PM",
-  },
-  social: {
-    facebook: "#",
-    instagram: "#",
-    youtube: "#",
-    whatsapp: "#",
-  },
+    "PMR SERVICES 2.3.4 is Windows desktop software for eSevai centres. Register as a Retailer, Distributor or Super Distributor: pay the Partner ID fee by UPI, submit your details and track your registration online.",
+  // Contact details, social links and legal pages are intentionally not shown
+  // until verified real values are supplied (no placeholders on the live site).
 };
 
-export type PlanId = "retailer" | "distributor" | "superDistributor";
+import type { PartnerType } from "@/lib/partner-api";
+
+export type PlanId = PartnerType;
 
 export type Plan = {
   id: PlanId;
   name: string;
-  price: string;
-  period: string;
   audience: string;
   features: string[];
   highlighted?: boolean;
   badge?: string;
 };
 
-// Placeholder prices: replace with your real plan pricing.
+// Plan details only from docs/WEBSITE_INTEGRATION.md §5. Prices come from the partner-id API.
 export const plans: Plan[] = [
   {
     id: "retailer",
     name: "Retailer",
-    price: "₹499",
-    period: "one-time",
-    audience: "For shops and individual service points starting out.",
+    audience: "For shops and individual service points.",
     features: [
-      "Instant retailer ID activation",
-      "PAN, Aadhaar & AEPS services",
-      "Recharge, DTH & BBPS bill payments",
-      "Domestic money transfer",
-      "Wallet with real-time ledger",
-      "Commission on every transaction",
-      "Phone & WhatsApp support",
+      "Retailer Partner ID (PMRC-…) after payment verification",
+      "Placed directly under PMR, or under a Distributor or Super Distributor",
+      "Login details shared on WhatsApp",
+      "Track your registration with your reference number",
     ],
   },
   {
     id: "distributor",
     name: "Distributor",
-    price: "₹2,999",
-    period: "one-time",
-    audience: "For partners building their own retailer network.",
+    audience: "For partners with Retailers under them.",
     highlighted: true,
-    badge: "Most popular",
     features: [
-      "Everything in Retailer",
-      "Create & manage retailer IDs",
-      "Earn override commission on your network",
-      "Fund transfer to your retailers",
-      "Network-wide reports & statements",
-      "Marketing kit for onboarding",
-      "Priority support",
+      "Distributor Partner ID (DS-…) after payment verification",
+      "Placed directly under PMR, or under a Super Distributor",
+      "Distributor wallet created with your account",
+      "PMR SERVICES can place Retailers under you",
+      "Login details shared on WhatsApp",
     ],
   },
   {
-    id: "superDistributor",
+    id: "super_distributor",
     name: "Super Distributor",
-    price: "₹9,999",
-    period: "one-time",
-    audience: "For regional leaders scaling across districts.",
+    audience: "For partners managing Distributors and Retailers.",
     features: [
-      "Everything in Distributor",
-      "Create distributors & retailers",
-      "Highest commission slabs",
-      "Multi-level hierarchy dashboard",
-      "Bulk fund & coupon management",
-      "Dedicated relationship manager",
-      "Early access to new services",
+      "Super Distributor Partner ID (SD-…) after payment verification",
+      "Placed directly under PMR",
+      "Super Distributor wallet created with your account",
+      "PMR SERVICES can place Distributors and Retailers under you",
+      "Login details shared on WhatsApp",
     ],
   },
 ];
 
-// Placeholder figures: replace with your real numbers.
-export const stats = [
-  { value: 5000, suffix: "+", label: "Active retailers" },
-  { value: 250, suffix: "K+", label: "Transactions processed" },
-  { value: 99.9, suffix: "%", label: "Platform uptime", decimals: 1 },
-  { value: 30, suffix: "+", label: "Digital services" },
-];
-
-// Sample testimonials: replace with real customer feedback before going live.
-export const testimonials = [
-  {
-    quote:
-      "Activation took minutes and the wallet ledger makes daily reconciliation simple. My customers now get PAN and bill payments in one visit.",
-    name: "Retail partner",
-    role: "Retailer · Tamil Nadu",
-  },
-  {
-    quote:
-      "Onboarding retailers under my ID is straightforward, and I can see the whole network's performance on one screen.",
-    name: "Network partner",
-    role: "Distributor · Tamil Nadu",
-  },
-  {
-    quote:
-      "The multi-level dashboard and quick support help us scale across districts without extra staff.",
-    name: "Regional partner",
-    role: "Super Distributor · Tamil Nadu",
-  },
-];
-
+// Registration FAQs: only what docs/WEBSITE_INTEGRATION.md documents.
 export const faqs = [
   {
-    q: "How quickly is my account activated?",
-    a: "Most accounts are activated the same day once your KYC documents are verified. You receive your login details by SMS and email.",
+    q: "How do I register for a Partner ID?",
+    a: "Choose Retailer, Distributor or Super Distributor, pay the fee shown for that type by UPI using its QR code, then submit your details with the UTR (transaction reference) and a screenshot of the payment. You'll get a reference number such as PIR-000001.",
   },
   {
-    q: "What documents do I need to register?",
-    a: "A PAN card, Aadhaar card, a passport-size photo, shop details and an active mobile number and email address.",
+    q: "What details do I need to submit?",
+    a: "Your full name, business or shop name, mobile number, e-mail, district and full address, plus the UTR of your UPI payment and a PNG or JPG screenshot of it (up to 5 MB).",
   },
   {
-    q: "What happens if a transaction fails?",
-    a: "Failed transactions are automatically reversed to your wallet. If a reversal is delayed, our support team resolves it with the operator.",
+    q: "What happens after I submit?",
+    a: "Your registration is pending verification. PMR SERVICES checks that your payment has arrived and then approves or rejects it. Submitting the form does not by itself confirm your payment.",
   },
   {
-    q: "Can distributors create their own retailers?",
-    a: "Yes. Distributors can create retailer IDs, and Super Distributors can create both distributors and retailers from their dashboard.",
+    q: "How do I check my registration status?",
+    a: "Use the status check on this page with your reference number and the same mobile number you registered with. It shows Pending, Processing, Completed or Rejected, and your Partner ID once it is completed.",
   },
   {
-    q: "How do I add money to my wallet?",
-    a: "Top up through UPI, bank transfer or your upline partner. Wallet balance updates in real time once the payment is confirmed.",
+    q: "How will I get my login details?",
+    a: "Once your registration is completed, PMR SERVICES sends your login details on WhatsApp. You'll be asked to set a new password the first time you sign in. This website never asks for or shows your password.",
   },
   {
-    q: "Can I upgrade my plan later?",
-    a: "Yes. You can upgrade from Retailer to Distributor or Super Distributor at any time by paying the difference.",
+    q: "What if my registration is rejected?",
+    a: "The status check shows the reason. You can then submit a new registration, and the UTR from a rejected payment can be used again. Only one open application is allowed per mobile number and partner type.",
   },
 ];
 
 export const navLinks = [
-  { href: "#services", label: "Services" },
-  { href: "#features", label: "Platform" },
+  { href: "#tools", label: "Tools" },
+  { href: "#platform-features", label: "Features" },
+  { href: "#features", label: "Partners" },
   { href: "#how-it-works", label: "How it works" },
   { href: "#plans", label: "Plans" },
+  { href: "#register", label: "Register" },
+  { href: "#status", label: "Status" },
   { href: "#faq", label: "FAQ" },
-  { href: "#contact", label: "Contact" },
 ];
