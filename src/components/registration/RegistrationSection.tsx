@@ -235,6 +235,7 @@ export default function RegistrationSection() {
                   qrUrl={entry?.qr_url ?? null}
                   qrKey={`${selected}-${version}`}
                   qrFailed={Boolean(selected && qrFailed[selected])}
+                  registrationOpen={ready}
                   onQrError={onQrError}
                   onQrLoad={onQrLoad}
                   onReloadQr={reloadQr}
@@ -408,13 +409,15 @@ type PaymentPanelProps = {
   qrUrl: string | null;
   qrKey: string;
   qrFailed: boolean;
+  /** QR codes are shown only while online registration is open (flag + API + Turnstile configured). */
+  registrationOpen: boolean;
   onQrError: () => void;
   onQrLoad: () => void;
   onReloadQr: () => void;
   onRetry: () => void;
 };
 
-function PaymentPanel({ selected, loading, error, price, qrUrl, qrKey, qrFailed, onQrError, onQrLoad, onReloadQr, onRetry }: PaymentPanelProps) {
+function PaymentPanel({ selected, loading, error, price, qrUrl, qrKey, qrFailed, registrationOpen, onQrError, onQrLoad, onReloadQr, onRetry }: PaymentPanelProps) {
   const box = "rounded-3xl border border-white/10 bg-white/[0.03] p-6";
   if (!selected) return <p className={`${box} text-sm text-slate-400`}>Choose a partner type to see its fee and payment QR.</p>;
   if (loading) {
@@ -436,6 +439,18 @@ function PaymentPanel({ selected, loading, error, price, qrUrl, qrKey, qrFailed,
   }
   if (price === null) {
     return <p className={`${box} text-sm text-slate-300`} role="status">The fee for {PARTNER_TYPE_LABELS[selected]} is not available right now. Please try again later.</p>;
+  }
+  // While online registration is closed, never show a payment QR: visitors could pay but not submit.
+  if (!registrationOpen) {
+    return (
+      <div className={box} role="status">
+        <p className="text-sm text-slate-400">{PARTNER_TYPE_LABELS[selected]} Partner ID fee</p>
+        <p className="font-display text-4xl font-extrabold text-white">{formatInr(price)}</p>
+        <p className="mt-4 text-sm text-amber-200">
+          The payment QR will appear here when online registration opens. Please don&apos;t make any payment yet.
+        </p>
+      </div>
+    );
   }
   return (
     <div className={`${box} grid gap-6 sm:grid-cols-[auto_1fr] sm:items-center`}>
