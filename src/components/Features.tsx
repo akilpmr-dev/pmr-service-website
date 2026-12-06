@@ -25,7 +25,7 @@ const levels = [
 
 export default function Features() {
   return (
-    <section id="features" className="relative py-24 sm:py-32">
+    <section id="partners" className="relative py-24 sm:py-32">
       <div className="pointer-events-none absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent" />
       <div className="mx-auto max-w-7xl px-6">
         {/* About / partner network */}

@@ -217,7 +217,7 @@ export default function RegistrationSection() {
                         <span>
                           <span className="block font-semibold text-white">{PARTNER_TYPE_LABELS[t]}</span>
                           <span className="text-sm text-slate-400">
-                            {loading && !prices ? "Loading…" : p !== null ? formatInr(p) : "Price unavailable"}
+                            {loading && !prices ? "Loading…" : p !== null ? formatInr(p) : "Fee shown when registration opens"}
                           </span>
                         </span>
                       </button>
@@ -373,7 +373,10 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   return (
     <Reveal>
       <h3 className="mb-4 flex items-center gap-3 font-display text-lg font-semibold text-white">
-        <span className="bg-brand-gradient grid h-8 w-8 place-items-center rounded-full text-sm font-bold">{n}</span>
+        <span className="bg-brand-gradient grid h-8 w-8 place-items-center rounded-full text-sm font-bold">
+          {n}
+          <span className="sr-only">.</span>
+        </span>{" "}
         {title}
       </h3>
       {children}

@@ -12,7 +12,7 @@ export default function Footer() {
           <p className="mt-5 text-sm leading-relaxed text-slate-400">{site.description}</p>
         </div>
         <div>
-          <h2 className="font-display font-semibold text-white">Quick links</h2>
+          <p className="font-display font-semibold text-white">Quick links</p>
           <ul className="mt-5 space-y-3 text-sm">
             {navLinks.map((l) => (
               <li key={l.href}><a href={l.href} className="text-slate-400 hover:text-white">{l.label}</a></li>
@@ -20,7 +20,7 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <h2 className="font-display font-semibold text-white">Register</h2>
+          <p className="font-display font-semibold text-white">Register</p>
           <ul className="mt-5 space-y-3 text-sm">
             <li><RegisterButton type="retailer" label="Retailer" arrow={false} className="text-slate-400 hover:text-white" /></li>
             <li><RegisterButton type="distributor" label="Distributor" arrow={false} className="text-slate-400 hover:text-white" /></li>
@@ -33,8 +33,20 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-white/8">
-        <div className="mx-auto max-w-7xl px-6 py-6 text-center text-xs text-slate-500 sm:text-left">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-2 px-6 py-6 text-center text-xs text-slate-500 sm:flex-row sm:justify-between sm:text-left">
           <p>© {site.copyrightYear} {site.name}. All rights reserved.</p>
+          <p className="tracking-[0.12em] text-slate-500">
+            BUILD BY{" "}
+            <a
+              href="https://www.instagram.com/akil_pmr/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-indigo-300 transition-colors hover:text-white"
+            >
+              AKIL_PMR
+              <span className="sr-only"> (Instagram, opens in a new tab)</span>
+            </a>
+          </p>
         </div>
       </div>
     </footer>

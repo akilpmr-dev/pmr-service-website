@@ -14,13 +14,29 @@ const sora = Sora({
   subsets: ["latin"],
 });
 
+const title = `${product.name} ${product.version} | ${product.type}`;
+
 export const metadata: Metadata = {
-  title: `${product.name} ${product.version} | ${product.type}`,
+  metadataBase: new URL(site.url),
+  title,
   description: site.description,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: `${product.name} ${product.version}`,
-    description: site.description,
     type: "website",
+    url: "/",
+    siteName: site.name,
+    locale: "en_IN",
+    title,
+    description: site.description,
+    // Image: src/app/opengraph-image.png (Next.js file convention).
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description: site.description,
+    // Image: src/app/twitter-image.png (Next.js file convention).
   },
 };
 

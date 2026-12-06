@@ -38,6 +38,7 @@ export default function SoftwareTools() {
                     </span>
                     <h3 className="font-display text-lg font-semibold text-white">{tool.title}</h3>
                   </div>
+                  <p className="mt-4 text-sm leading-relaxed text-slate-400">{tool.description}</p>
                   <ul className="mt-5 flex flex-wrap gap-2">
                     {tool.items.map((item) => (
                       <li key={item} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-slate-300">

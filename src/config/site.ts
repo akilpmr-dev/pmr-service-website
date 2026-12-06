@@ -15,8 +15,10 @@
 export const site = {
   name: "PMR SERVICE",
   copyrightYear: 2026,
+  /** Public production URL, used for canonical, Open Graph, robots and sitemap. */
+  url: "https://pmr-service-website.vercel.app",
   description:
-    "PMR SERVICES 2.3.4 is Windows desktop software for eSevai centres. Register as a Retailer, Distributor or Super Distributor: pay the Partner ID fee by UPI, submit your details and track your registration online.",
+    "PMR SERVICES 2.3.4 is eSevai centre software for Windows 10 and 11, with PDF, photo resize, signature, receipt, ID card and PAN card merge tools.",
   // Contact details, social links and legal pages are intentionally not shown
   // until verified real values are supplied (no placeholders on the live site).
 };
@@ -105,7 +107,8 @@ export const faqs = [
 export const navLinks = [
   { href: "#tools", label: "Tools" },
   { href: "#platform-features", label: "Features" },
-  { href: "#features", label: "Partners" },
+  { href: "#download", label: "Download" },
+  { href: "#partners", label: "Partners" },
   { href: "#how-it-works", label: "How it works" },
   { href: "#plans", label: "Plans" },
   { href: "#register", label: "Register" },

@@ -13,7 +13,7 @@ export default function PlanPrice({ type }: { type: PartnerType }) {
     return <span className="inline-block h-12 w-36 animate-pulse rounded-xl bg-white/10" aria-label="Loading price" />;
   }
   if (price === null) {
-    return <span className="font-display text-2xl font-bold text-slate-400">Price on request</span>;
+    return <span className="font-display text-2xl font-bold text-slate-400">Fee shown when registration opens</span>;
   }
   return (
     <>

@@ -27,7 +27,7 @@ export default function Hero() {
           </Reveal>
           <Reveal delay={100}>
             <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Grow your business with <span className="text-gradient">PMR SERVICE</span>
+              Grow your business with <span className="text-gradient">PMR SERVICE</span> eSevai software
             </h1>
           </Reveal>
           <Reveal delay={200}>

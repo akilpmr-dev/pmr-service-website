@@ -38,6 +38,7 @@ export default function PlatformFeatures() {
                     </span>
                     <h3 className="font-semibold text-white">{f.title}</h3>
                   </div>
+                  <p className="mt-4 text-sm leading-relaxed text-slate-400">{f.description}</p>
                   {f.items && (
                     <ul className="mt-4 space-y-1.5 pl-[3.75rem] text-sm text-slate-400">
                       {f.items.map((item) => (

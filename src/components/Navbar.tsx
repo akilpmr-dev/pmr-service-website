@@ -26,7 +26,7 @@ export default function Navbar() {
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
           <Logo />
-          <ul className="hidden items-center gap-6 xl:gap-8 lg:flex">
+          <ul className="hidden items-center gap-4 xl:gap-8 lg:flex">
             {navLinks.map((l) => (
               <li key={l.href}>
                 <a
@@ -61,7 +61,7 @@ export default function Navbar() {
           </button>
         </div>
         <div
-          className={`overflow-hidden transition-[max-height] duration-300 lg:hidden ${open ? "max-h-[28rem]" : "max-h-0"}`}
+          className={`overflow-hidden transition-[max-height] duration-300 lg:hidden ${open ? "max-h-[34rem]" : "max-h-0"}`}
         >
           <div className="glass mx-4 mb-4 rounded-2xl p-4">
             {navLinks.map((l) => (
