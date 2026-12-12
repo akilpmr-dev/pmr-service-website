@@ -13,7 +13,7 @@ export default function CtaBanner() {
               Ready to become a <span className="text-gradient">PMR SERVICE partner?</span>
             </h2>
             <p className="relative mx-auto mt-4 max-w-xl text-slate-400">
-              Choose your partner type, pay the Partner ID fee by UPI and submit your registration online.
+              Choose your partner type, pay the registration amount by UPI and submit your registration online.
             </p>
             <div className="relative mt-8 flex flex-col justify-center gap-4 sm:flex-row">
               <a href="#register" className="bg-brand-gradient group inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 font-semibold text-white shadow-xl shadow-indigo-600/30 hover:brightness-110">

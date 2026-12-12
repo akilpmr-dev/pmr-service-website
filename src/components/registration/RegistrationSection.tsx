@@ -10,6 +10,9 @@ import { AlertTriangle, CheckCircle2, Crown, ImageUp, Loader2, Network, QrCode, 
 import Reveal from "../Reveal";
 import SectionHeading from "../SectionHeading";
 import Turnstile, { type TurnstileHandle } from "./Turnstile";
+import SuccessPopup from "./SuccessPopup";
+import type { RegistrationAlert } from "@/lib/registration-alert";
+import { paymentPurpose } from "@/config/partner-plans";
 import { usePrices } from "./PricesProvider";
 import { onlineRegistrationReady, TURNSTILE_ACTIONS } from "@/config/integration";
 import {
@@ -69,6 +72,9 @@ export default function RegistrationSection() {
   const [token, setToken] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SubmitPaymentResult | null>(null);
+  /** Success popup: set ONLY from a confirmed submit_payment response. */
+  const [alert, setAlert] = useState<RegistrationAlert | null>(null);
+  const closeAlert = useCallback(() => setAlert(null), []);
   const turnstile = useRef<TurnstileHandle>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   /** A: synchronous lock so a double-click can't start two submissions. */
@@ -134,6 +140,7 @@ export default function RegistrationSection() {
       if (Object.values(errs).some(Boolean)) return;
 
       sent = true;
+      const applicantName = values.full_name.trim();
       const res = await submitPayment({
         partner_type: type,
         full_name: values.full_name.trim(),
@@ -149,6 +156,11 @@ export default function RegistrationSection() {
       });
       setResult(res);
       setLastReference(res.reference);
+      if (typeof res.reference === "string" && res.reference) {
+        // Alert values come from the API response (type, reference, amount), never from client-side prices.
+        const alertType = res.partner_type in PARTNER_TYPE_LABELS ? res.partner_type : type;
+        setAlert({ partnerType: alertType, name: applicantName, reference: res.reference, amount: res.amount });
+      }
       setValues(EMPTY);
       setFile(null);
       if (fileInput.current) fileInput.current.value = "";
@@ -174,7 +186,7 @@ export default function RegistrationSection() {
           eyebrow="Partner ID registration"
           title="Register in"
           highlight="three steps"
-          subtitle="Choose your partner type, pay the Partner ID fee by UPI, then submit your details for verification."
+          subtitle="Choose your partner type, pay the registration amount shown for it by UPI, then submit your details for verification."
         />
 
         {!ready && (
@@ -186,6 +198,8 @@ export default function RegistrationSection() {
             </p>
           </Reveal>
         )}
+
+        {alert && <SuccessPopup alert={alert} onClose={closeAlert} />}
 
         {result ? (
           <Success result={result} onAnother={() => setResult(null)} />
@@ -444,7 +458,7 @@ function PaymentPanel({ selected, loading, error, price, qrUrl, qrKey, qrFailed,
   if (!registrationOpen) {
     return (
       <div className={box} role="status">
-        <p className="text-sm text-slate-400">{PARTNER_TYPE_LABELS[selected]} Partner ID fee</p>
+        <p className="text-sm text-slate-400" data-testid="payment-purpose">{PARTNER_TYPE_LABELS[selected]}: {paymentPurpose[selected].label}</p>
         <p className="font-display text-4xl font-extrabold text-white">{formatInr(price)}</p>
         <p className="mt-4 text-sm text-amber-200">
           The payment QR will appear here when online registration opens. Please don&apos;t make any payment yet.
@@ -479,7 +493,7 @@ function PaymentPanel({ selected, loading, error, price, qrUrl, qrKey, qrFailed,
         )}
       </div>
       <div>
-        <p className="text-sm text-slate-400">{PARTNER_TYPE_LABELS[selected]} Partner ID fee</p>
+        <p className="text-sm text-slate-400" data-testid="payment-purpose">{PARTNER_TYPE_LABELS[selected]}: {paymentPurpose[selected].label}</p>
         <p className="font-display text-4xl font-extrabold text-white">{formatInr(price)}</p>
         {qrUrl && qrFailed ? (
           <div className="mt-4 text-sm text-amber-200" role="alert">
@@ -517,7 +531,8 @@ function Success({ result, onAnother }: { result: SubmitPaymentResult; onAnother
         <div className="mt-6 rounded-2xl bg-white/[0.04] p-5 text-left text-sm text-slate-300">
           <p>
             <strong className="text-white">Status: Pending payment review.</strong> PMR SERVICES will check your payment of{" "}
-            {formatInr(result.amount)} for the {PARTNER_TYPE_LABELS[result.partner_type]} Partner ID and then approve or reject your registration.
+            {formatInr(result.amount)} ({paymentPurpose[result.partner_type]?.label ?? "registration payment"}) for your{" "}
+            {PARTNER_TYPE_LABELS[result.partner_type] ?? "partner"} registration and then approve or reject it.
           </p>
           <p className="mt-3">Keep this reference number and the mobile number you entered. You need both to check your status.</p>
         </div>

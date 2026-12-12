@@ -1,9 +1,9 @@
 /**
  * PMR SERVICE website configuration.
  *
- * Edit this file to change plan features and FAQs.
- * Partner ID prices are NOT set here: they are loaded live from the
- * partner-id API (docs/WEBSITE_INTEGRATION.md §3).
+ * Edit this file to change FAQs and navigation.
+ * Plan card display prices are in src/config/partner-plans.ts. The Partner ID
+ * amount charged at registration is loaded live from the partner-id API.
  */
 
 /**
@@ -22,59 +22,6 @@ export const site = {
   // Contact details, social links and legal pages are intentionally not shown
   // until verified real values are supplied (no placeholders on the live site).
 };
-
-import type { PartnerType } from "@/lib/partner-api";
-
-export type PlanId = PartnerType;
-
-export type Plan = {
-  id: PlanId;
-  name: string;
-  audience: string;
-  features: string[];
-  highlighted?: boolean;
-  badge?: string;
-};
-
-// Plan details only from docs/WEBSITE_INTEGRATION.md §5. Prices come from the partner-id API.
-export const plans: Plan[] = [
-  {
-    id: "retailer",
-    name: "Retailer",
-    audience: "For shops and individual service points.",
-    features: [
-      "Retailer Partner ID (PMRC-…) after payment verification",
-      "Placed directly under PMR, or under a Distributor or Super Distributor",
-      "Login details shared on WhatsApp",
-      "Track your registration with your reference number",
-    ],
-  },
-  {
-    id: "distributor",
-    name: "Distributor",
-    audience: "For partners with Retailers under them.",
-    highlighted: true,
-    features: [
-      "Distributor Partner ID (DS-…) after payment verification",
-      "Placed directly under PMR, or under a Super Distributor",
-      "Distributor wallet created with your account",
-      "PMR SERVICES can place Retailers under you",
-      "Login details shared on WhatsApp",
-    ],
-  },
-  {
-    id: "super_distributor",
-    name: "Super Distributor",
-    audience: "For partners managing Distributors and Retailers.",
-    features: [
-      "Super Distributor Partner ID (SD-…) after payment verification",
-      "Placed directly under PMR",
-      "Super Distributor wallet created with your account",
-      "PMR SERVICES can place Distributors and Retailers under you",
-      "Login details shared on WhatsApp",
-    ],
-  },
-];
 
 // Registration FAQs: only what docs/WEBSITE_INTEGRATION.md documents.
 export const faqs = [

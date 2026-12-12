@@ -4,7 +4,7 @@ import SectionHeading from "./SectionHeading";
 
 const steps = [
   { icon: ClipboardList, title: "Choose a plan", desc: "Pick Retailer, Distributor or Super Distributor based on your goals." },
-  { icon: Wallet, title: "Pay & submit", desc: "Pay the Partner ID fee by UPI, then submit your details, UTR and payment screenshot." },
+  { icon: Wallet, title: "Pay & submit", desc: "Pay the registration amount for your partner type by UPI, then submit your details, UTR and payment screenshot." },
   { icon: BadgeCheck, title: "Verification", desc: "PMR SERVICES checks your payment and approves your registration." },
   { icon: IdCard, title: "Get your Partner ID", desc: "Track your status with your reference number. Login details are shared on WhatsApp." },
 ];
