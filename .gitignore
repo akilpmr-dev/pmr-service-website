@@ -43,3 +43,10 @@ next-env.d.ts
 
 # internal integration contract (kept local, not published)
 /docs/
+
+# typescript
+*.tsbuildinfo
+
+# browser test output
+/test-results/
+/playwright-report/
