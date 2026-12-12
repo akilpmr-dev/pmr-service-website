@@ -33,13 +33,32 @@ Configuration is public-only, through environment variables (see `.env.example` 
 | `NEXT_PUBLIC_PARTNER_API_URL` | `<SUPABASE_URL>/functions/v1/partner-id` |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | public Turnstile **site** key |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | optional, public |
-| `NEXT_PUBLIC_REGISTRATION_ENABLED` | `true` only after go-live approval (default off) |
+| `NEXT_PUBLIC_REGISTRATION_ENABLED` | website switch for **new** registrations: `true` only after go-live approval (default off) |
 | `NEXT_PUBLIC_PARTNER_LOGIN_URL` | optional real partner login page; the Login link is hidden when empty |
+
+Registration is open only when BOTH switches are open: this website switch and the server secret
+`PARTNER_REGISTRATION_OPEN=true` on the `partner-id` Edge Function. While the server switch is closed the API returns no
+QR link for any partner type, and the page shows a clear "registration is closed, don't make any payment" notice, no QR
+and no form. Status checks (`#status`) work in both states; they need only the API URL and the Turnstile site key.
 
 Never put the Turnstile **secret** key, a Supabase secret / service_role key or a database password in this project.
 
 Code: `src/lib/partner-api.ts` (API client), `src/lib/validation.ts` (client-side checks),
 `src/components/registration/*` (prices, registration form, Turnstile, status check).
+
+## Tests
+
+```bash
+npm run typecheck && npm run lint && npm test     # unit tests (validation, API client, config)
+npm run build && npm test                         # + scans the production bundle for server secrets
+PMR_PLATFORM_DIR=../pmr-esevai-platform npm run test:e2e   # browser tests (needs Deno 2 and the backend checkout)
+```
+
+The browser tests run a production build against `e2e/staging`: the backend's real `partner-id` handler on its real
+database migrations (in-process PostgreSQL, test data only, `127.0.0.1` only). They cover the closed and open states,
+QR-to-partner-type matching, validation, server-side Turnstile, duplicate UTR, submissions for all three types, the
+Admin Portal approve / reject calls, Partner ID generation, status tracking, navigation, SEO, console errors and desktop /
+tablet / phone layouts. Cloudflare's widget script is replaced by a stub in the browser; the server still decides.
 
 ## Logo
 
@@ -47,7 +66,7 @@ The logo is temporary and text-based (`src/components/Logo.tsx`). To use the rea
 
 ## Sections
 
-Navbar · Hero · Software tools · Platform features · Partner network · Platform · How it works · Plans (live prices) · Partner ID registration · Registration status · CTA banner · FAQ · Footer
+Navbar · Hero · Software tools · Platform features · Download · Partner network · How it works · Plans · Partner ID registration (live prices and QR) · Registration status · CTA banner · FAQ · Footer
 
 ## Security headers
 

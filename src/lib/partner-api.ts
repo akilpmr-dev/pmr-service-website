@@ -152,6 +152,16 @@ export async function fetchPrices(signal?: AbortSignal, noCache = false): Promis
   return out;
 }
 
+/**
+ * The server's registration switch, read from a prices reply. While PARTNER_REGISTRATION_OPEN is not "true" the API
+ * returns qr_url = null for EVERY partner type (and refuses submit_payment with 503 REGISTRATION_CLOSED). So: open only
+ * when prices are loaded and at least one type has a usable QR link. A single missing QR (open, but that type's QR was
+ * removed in the Admin Portal) is handled per type by the payment panel.
+ */
+export function registrationOpenFromPrices(prices: Prices | null): boolean {
+  return prices !== null && PARTNER_TYPES.some((t) => prices[t].qr_url !== null);
+}
+
 /** §6: submit a registration payment. The amount is never sent: the server decides it. */
 export async function submitPayment(input: SubmitPaymentInput): Promise<SubmitPaymentResult> {
   const body = {
@@ -200,6 +210,8 @@ export function describeError(e: unknown): string {
     case "NETWORK":
     case "BAD_RESPONSE":
       return e.message;
+    case "REGISTRATION_CLOSED":
+      return "Online registration is closed right now. Please don't make any payment.";
   }
   if (e.httpStatus === 503) return "Online registration is not available right now. Please try again later.";
   // §15: server `message` text is safe to show as it is.

@@ -45,8 +45,9 @@ export const integration = {
   /** Optional public key; the endpoint does not require it (§1). */
   publishableKey: clean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
   /**
-   * Master switch for submit_payment and status. Defaults to OFF so the live
-   * site never accepts registrations until the owner explicitly enables it.
+   * Website switch for new registrations (submit_payment). Defaults to OFF so the
+   * site never accepts registrations until the owner explicitly enables it. The
+   * server switch PARTNER_REGISTRATION_OPEN must also be open.
    */
   registrationEnabled: clean(process.env.NEXT_PUBLIC_REGISTRATION_ENABLED) === "true",
   /** Real partner login page, if supplied (HTTPS only). Empty = the Login link is hidden. */
@@ -59,7 +60,19 @@ export const TURNSTILE_ACTIONS = {
   status: "partner_status",
 } as const;
 
-/** Whether visitors may submit / check status from this build. */
+/**
+ * Whether this build may accept registrations. The server switch (PARTNER_REGISTRATION_OPEN) is checked on top of this
+ * at run time: see registrationOpenFromPrices in src/lib/partner-api.ts.
+ */
 export function onlineRegistrationReady() {
   return Boolean(integration.registrationEnabled && integration.apiUrl && integration.turnstileSiteKey);
+}
+
+/**
+ * Whether visitors can check the status of an earlier registration. The status action works on the server whether
+ * registration is open or closed (it is Turnstile-checked and rate-limited there), so it only needs the API and the
+ * Turnstile site key: applicants can follow an application after new registrations are closed.
+ */
+export function statusCheckReady() {
+  return Boolean(integration.apiUrl && integration.turnstileSiteKey);
 }

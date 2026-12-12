@@ -18,6 +18,7 @@ import { onlineRegistrationReady, TURNSTILE_ACTIONS } from "@/config/integration
 import {
   describeError,
   PartnerApiError,
+  registrationOpenFromPrices,
   PARTNER_TYPES,
   PARTNER_TYPE_LABELS,
   submitPayment,
@@ -83,11 +84,20 @@ export default function RegistrationSection() {
   const qrRetries = useRef<Partial<Record<PartnerType, number>>>({});
   const [qrFailed, setQrFailed] = useState<Partial<Record<PartnerType, boolean>>>({});
 
-  const ready = onlineRegistrationReady();
+  /** This build may accept submissions (website switch + API + Turnstile configured). */
+  const configured = onlineRegistrationReady();
+  /**
+   * The server's registration switch (PARTNER_REGISTRATION_OPEN). While it is closed the API returns every qr_url as
+   * null, so "no QR for any partner type" means closed. Never shown as open before prices have loaded.
+   */
+  const serverOpen = registrationOpenFromPrices(prices);
+  const ready = configured && serverOpen;
+  /** Show the clear "closed" notice once we know (prices loaded without error), or when this build is not configured. */
+  const showClosed = !configured || (prices !== null && !error && !serverOpen);
   const entry = selected && prices ? prices[selected] : null;
   const qrUsable = Boolean(entry?.qr_url && selected && !qrFailed[selected]);
-  // F: never offer the form while the selected type's price and QR are loading.
-  const canOfferForm = Boolean(!loading && !error && entry && entry.price !== null && qrUsable);
+  // F: never offer the form while the selected type's price and QR are loading, or while registration is closed.
+  const canOfferForm = Boolean(ready && !loading && !error && entry && entry.price !== null && qrUsable);
 
   const onQrError = useCallback(() => {
     if (!selected) return;
@@ -169,8 +179,9 @@ export default function RegistrationSection() {
       const field = e instanceof PartnerApiError ? FIELD_FOR_CODE[e.code] : undefined;
       if (field) setErrors((x) => ({ ...x, [field]: msg }));
       else setFormError(msg);
-      // NOT_AVAILABLE means the QR was removed: reload this type's pricing.
-      if (e instanceof PartnerApiError && e.code === "NOT_AVAILABLE") refresh();
+      // NOT_AVAILABLE: the QR was removed. REGISTRATION_CLOSED: the server switch was closed meanwhile.
+      // Either way, reload prices so the page shows the current state (and hides the QR when closed).
+      if (e instanceof PartnerApiError && (e.code === "NOT_AVAILABLE" || e.code === "REGISTRATION_CLOSED")) refresh({ noCache: true });
     } finally {
       busy.current = false;
       setSubmitting(false);
@@ -189,14 +200,19 @@ export default function RegistrationSection() {
           subtitle="Choose your partner type, pay the registration amount shown for it by UPI, then submit your details for verification."
         />
 
-        {!ready && (
-          <Reveal className="mx-auto mb-10 flex max-w-3xl items-start gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-5 py-4 text-sm text-amber-100">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+        {showClosed && (
+          <div
+            role="status"
+            data-testid="registration-closed"
+            className="mx-auto mb-10 flex max-w-3xl items-start gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-5 py-4 text-sm text-amber-100"
+          >
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" aria-hidden />
             <p>
-              <strong className="font-semibold">Online registration opens soon.</strong> You can see the plans and fees below, but
-              submissions are not being accepted yet. Please check back later.
+              <strong className="font-semibold">Online Partner ID registration is closed right now.</strong> Please don&apos;t
+              make any payment. You can see the plans and fees below, and you can still check the status of an earlier
+              registration. Please check back later.
             </p>
-          </Reveal>
+          </div>
         )}
 
         {alert && <SuccessPopup alert={alert} onClose={closeAlert} />}
@@ -264,9 +280,13 @@ export default function RegistrationSection() {
                 <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm text-slate-400" aria-live="polite">
                   {!selected
                     ? "Choose a partner type first."
-                    : loading
+                    : loading && !prices
                       ? "Loading the latest fee and payment QR…"
-                      : "The registration form opens once the fee and payment QR for this partner type are available."}
+                      : showClosed
+                        ? "Online registration is closed right now, so applications are not being accepted."
+                        : loading
+                          ? "Loading the latest fee and payment QR…"
+                          : "The registration form opens once the fee and payment QR for this partner type are available."}
                 </p>
               ) : (
                 <form method="post" noValidate onSubmit={onSubmit} className="space-y-5 rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
@@ -347,15 +367,14 @@ export default function RegistrationSection() {
                     </Field>
                   </div>
 
-                  {ready && (
-                    <div>
-                      <Turnstile ref={turnstile} action={TURNSTILE_ACTIONS.registration} onToken={(t) => {
-                        setToken(t);
-                        if (t) setErrors((e) => ({ ...e, turnstile: undefined }));
-                      }} />
-                      {errors.turnstile && <p role="alert" className="mt-2 text-sm text-rose-300">{errors.turnstile}</p>}
-                    </div>
-                  )}
+                  {/* The form is only rendered while registration is open (canOfferForm), so Turnstile always runs here. */}
+                  <div>
+                    <Turnstile ref={turnstile} action={TURNSTILE_ACTIONS.registration} onToken={(t) => {
+                      setToken(t);
+                      if (t) setErrors((e) => ({ ...e, turnstile: undefined }));
+                    }} />
+                    {errors.turnstile && <p role="alert" className="mt-2 text-sm text-rose-300">{errors.turnstile}</p>}
+                  </div>
 
                   {formError && (
                     <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
@@ -365,11 +384,11 @@ export default function RegistrationSection() {
 
                   <button
                     type="submit"
-                    disabled={!ready || submitting || loading}
+                    disabled={submitting || loading}
                     className="bg-brand-gradient inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100"
                   >
                     {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                    {!ready ? "Online registration opens soon" : submitting ? "Please wait…" : "Submit for verification"}
+                    {submitting ? "Please wait…" : "Submit for verification"}
                   </button>
                   <p className="text-center text-xs text-slate-500">
                     Your registration is reviewed by PMR SERVICES after the payment is checked. Submitting does not confirm your payment.
@@ -457,11 +476,12 @@ function PaymentPanel({ selected, loading, error, price, qrUrl, qrKey, qrFailed,
   // While online registration is closed, never show a payment QR: visitors could pay but not submit.
   if (!registrationOpen) {
     return (
-      <div className={box} role="status">
+      <div className={box} role="status" data-testid="payment-closed">
         <p className="text-sm text-slate-400" data-testid="payment-purpose">{PARTNER_TYPE_LABELS[selected]}: {paymentPurpose[selected].label}</p>
         <p className="font-display text-4xl font-extrabold text-white">{formatInr(price)}</p>
         <p className="mt-4 text-sm text-amber-200">
-          The payment QR will appear here when online registration opens. Please don&apos;t make any payment yet.
+          Online registration is closed right now. The payment QR will appear here when it opens. Please don&apos;t make any
+          payment yet.
         </p>
       </div>
     );

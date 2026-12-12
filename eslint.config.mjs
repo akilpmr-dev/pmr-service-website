@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Deno script (checked with `deno lint`), and test output
+    "e2e/staging/**",
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 

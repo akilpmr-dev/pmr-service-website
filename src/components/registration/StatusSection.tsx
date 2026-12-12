@@ -11,9 +11,10 @@ import Reveal from "../Reveal";
 import SectionHeading from "../SectionHeading";
 import Turnstile, { type TurnstileHandle } from "./Turnstile";
 import { usePrices } from "./PricesProvider";
-import { onlineRegistrationReady, TURNSTILE_ACTIONS } from "@/config/integration";
+import { statusCheckReady, TURNSTILE_ACTIONS } from "@/config/integration";
 import { checkStatus, describeError, isKnownStatus, PARTNER_TYPE_LABELS, type PartnerType, type RegistrationStatus, type StatusResult } from "@/lib/partner-api";
 import { formatInr, normalisePhone } from "@/lib/validation";
+import { waLink, whatsapp } from "@/config/contact";
 
 const STATUS_UI: Record<RegistrationStatus, { label: string; text: string; icon: typeof Clock; cls: string }> = {
   pending: { label: "Pending", text: "Waiting for PMR SERVICES to verify your payment.", icon: Clock, cls: "border-amber-400/30 bg-amber-500/10 text-amber-200" },
@@ -45,7 +46,7 @@ export default function StatusSection() {
   const turnstile = useRef<TurnstileHandle>(null);
   /** Synchronous lock so a double-click can't send two status checks. */
   const busy = useRef(false);
-  const ready = onlineRegistrationReady();
+  const ready = statusCheckReady();
 
   // Pre-fill the reference after a new submission (adjust state during render).
   const [seenReference, setSeenReference] = useState<string | null>(null);
@@ -134,7 +135,7 @@ export default function StatusSection() {
               </div>
             ) : (
               <p className="mt-5 flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" /> Online status checks open together with online registration.
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" /> Online status checks are not available right now. Please contact PMR SERVICES on WhatsApp with your reference number.
               </p>
             )}
 
@@ -166,6 +167,8 @@ function StatusCard({ r }: { r: StatusResult }) {
   const ui = known ? STATUS_UI[r.status as RegistrationStatus] : UNKNOWN_UI;
   const Icon = ui.icon;
   const submitted = new Date(r.submitted_at);
+  // Only the reference number goes into the message: no mobile number, e-mail or address.
+  const support = waLink(whatsapp.support, `Hello PMR SERVICE, I have a question about my Partner ID registration ${r.reference}.`);
   return (
     <div className="mt-8 rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8" role="status" aria-live="polite">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -185,6 +188,15 @@ function StatusCard({ r }: { r: StatusResult }) {
           <p className="font-semibold">Reason</p>
           <p className="mt-1 whitespace-pre-line">{r.reason}</p>
         </div>
+      )}
+      {support && (
+        <p className="mt-6 text-sm text-slate-400">
+          Questions about this registration?{" "}
+          <a href={support} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-300 underline-offset-2 hover:underline">
+            Message PMR SERVICES on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
+          </a>{" "}
+          with your reference number.
+        </p>
       )}
       {r.status === "completed" && r.partner_id && (
         <div className="mt-6 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-5 text-center">
