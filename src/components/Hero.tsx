@@ -4,7 +4,7 @@ import Reveal from "./Reveal";
 
 const badges = [
   { icon: Users, label: "Three partner levels" },
-  { icon: IndianRupee, label: "Live Partner ID fees" },
+  { icon: IndianRupee, label: "Live registration fees" },
   { icon: BadgeCheck, label: "Payment checked before approval" },
   { icon: Search, label: "Track status with your reference" },
 ];
@@ -32,7 +32,7 @@ export default function Hero() {
           </Reveal>
           <Reveal delay={200}>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-400">
-              {product.name} is Windows desktop software for eSevai centres, with PDF, photo, signature, receipt, ID card and document tools. Join as a Retailer, Distributor or Super Distributor: pay the Partner ID fee by UPI, submit your details and track your registration online.
+              {product.name} is Windows desktop software for eSevai centres, with PDF, photo, signature, receipt, ID card and document tools. Join as a Retailer, Distributor or Super Distributor: pay the registration amount by UPI, submit your details and track your registration online.
             </p>
           </Reveal>
           <Reveal delay={300} className="mt-9 flex flex-col gap-4 sm:flex-row">
