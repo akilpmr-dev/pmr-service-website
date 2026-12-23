@@ -1,13 +1,13 @@
 /**
  * PMR SERVICES desktop software: the owner-approved product feature list
- * (version 2.3.4). Only items from that list belong here. Do not add
+ * (version 2.3.4, current release 2.3.5). Only items from that list belong here. Do not add
  * features, benefits or claims that are not on the approved list.
  * Descriptions only restate the approved items (and verified behaviour, e.g. notify-only updates).
  */
 
 export const product = {
   name: "PMR SERVICES",
-  version: "2.3.4",
+  version: "2.3.5",
   type: "Windows Desktop Software for eSevai Centres",
 } as const;
 

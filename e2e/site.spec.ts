@@ -67,7 +67,7 @@ test("no console errors, no broken images, no placeholder text", async ({ page }
 
 test("SEO and accessibility basics", async ({ page }) => {
   await openSite(page);
-  await expect(page).toHaveTitle(/PMR SERVICES 2\.3\.4/);
+  await expect(page).toHaveTitle(/PMR SERVICES 2\.3\.5/);
   for (const [sel, attr] of [["meta[name=description]", "content"], ["link[rel=canonical]", "href"], ["meta[property='og:title']", "content"],
     ["meta[property='og:image']", "content"], ["meta[name='twitter:card']", "content"]]) await expect(page.locator(sel).first(), sel).toHaveAttribute(attr, /.+/);
   expect(await page.locator("html").getAttribute("lang")).toBe("en");

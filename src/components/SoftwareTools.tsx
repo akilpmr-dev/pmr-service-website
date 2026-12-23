@@ -30,8 +30,8 @@ export default function SoftwareTools() {
           {softwareTools.map((tool, i) => {
             const Icon = ICONS[tool.id] ?? Wrench;
             return (
-              <Reveal as="li" key={tool.id} delay={(i % 3) * 100}>
-                <div className="h-full rounded-2xl border border-white/8 bg-white/[0.03] p-7 transition duration-300 hover:border-indigo-400/40 hover:bg-white/[0.05]">
+              <Reveal as="li" key={tool.id} delay={(i % 3) * 90}>
+                <div className="h-full rounded-2xl border border-white/8 bg-white/[0.03] p-7 card-lift hover:border-indigo-400/40 hover:bg-white/[0.05]">
                   <div className="flex items-center gap-4">
                     <span className="bg-brand-gradient grid h-12 w-12 shrink-0 place-items-center rounded-xl text-white shadow-lg shadow-indigo-600/25">
                       <Icon className="h-6 w-6" aria-hidden />

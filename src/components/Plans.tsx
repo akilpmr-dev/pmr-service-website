@@ -32,7 +32,7 @@ export default function Plans() {
               <Reveal key={plan.id} delay={i * 120} className="h-full">
                 <div
                   data-plan={plan.id}
-                  className={`relative flex h-full flex-col rounded-3xl p-6 transition duration-300 hover:-translate-y-1.5 sm:p-8 ${
+                  className={`relative flex h-full flex-col rounded-3xl p-6 card-lift sm:p-8 ${
                     hi
                       ? "gradient-border shadow-2xl shadow-indigo-700/40 lg:-mt-4 lg:pb-12"
                       : "border border-white/10 bg-white/[0.03] hover:border-white/20"
@@ -107,7 +107,7 @@ export default function Plans() {
                   <RegisterButton
                     type={plan.id}
                     label={`Register as ${plan.name}`}
-                    className={`group mt-8 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-center font-semibold transition ${
+                    className={`btn group mt-8 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-center font-semibold ${
                       hi
                         ? "bg-brand-gradient text-white shadow-lg shadow-indigo-600/40 hover:brightness-110"
                         : "border border-white/15 bg-white/5 text-white hover:border-indigo-400/50 hover:bg-indigo-500/10"

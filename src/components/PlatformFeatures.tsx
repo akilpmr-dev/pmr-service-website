@@ -31,7 +31,7 @@ export default function PlatformFeatures() {
             const Icon = ICONS[f.id] ?? Monitor;
             return (
               <Reveal as="li" key={f.id} delay={(i % 3) * 80}>
-                <div className="h-full rounded-2xl border border-white/8 bg-gradient-to-b from-white/[0.05] to-transparent p-6 transition duration-300 hover:border-purple-400/40">
+                <div className="h-full rounded-2xl border border-white/8 bg-gradient-to-b from-white/[0.05] to-transparent p-6 card-lift hover:border-purple-400/40">
                   <div className="flex items-center gap-4">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-500/15 text-indigo-300">
                       <Icon className="h-5 w-5" aria-hidden />

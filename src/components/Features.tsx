@@ -48,10 +48,10 @@ export default function Features() {
               ))}
             </ul>
             <div className="mt-10 flex flex-wrap gap-4">
-              <a href="#plans" className="bg-brand-gradient rounded-full px-6 py-3 font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:brightness-110">
+              <a href="#plans" className="btn bg-brand-gradient rounded-full px-6 py-3 font-semibold text-white shadow-lg shadow-indigo-600/30 hover:brightness-110">
                 View plans
               </a>
-              <a href="#faq" className="rounded-full border border-white/15 px-6 py-3 font-semibold text-white transition hover:bg-white/5">
+              <a href="#faq" className="btn rounded-full border border-white/15 px-6 py-3 font-semibold text-white hover:bg-white/5">
                 Read the FAQ
               </a>
             </div>
@@ -84,7 +84,7 @@ export default function Features() {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {features.map(({ icon: Icon, title, desc }, i) => (
             <Reveal key={title} delay={(i % 4) * 80}>
-              <div className="h-full rounded-2xl border border-white/8 bg-gradient-to-b from-white/[0.05] to-transparent p-6 transition duration-300 hover:border-purple-400/40">
+              <div className="h-full rounded-2xl border border-white/8 bg-gradient-to-b from-white/[0.05] to-transparent p-6 card-lift hover:border-purple-400/40">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-indigo-500/15 text-indigo-300">
                   <Icon className="h-5 w-5" />
                 </span>

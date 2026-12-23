@@ -18,7 +18,7 @@ export const site = {
   /** Public production URL, used for canonical, Open Graph, robots and sitemap. */
   url: "https://pmr-service-website.vercel.app",
   description:
-    "PMR SERVICES 2.3.4 is eSevai centre software for Windows 10 and 11, with PDF, photo resize, signature, receipt, ID card and PAN card merge tools.",
+    "PMR SERVICES 2.3.5 is eSevai centre software for Windows 10 and 11, with PDF, photo resize, signature, receipt, ID card and PAN card merge tools.",
   // Contact details, social links and legal pages are intentionally not shown
   // until verified real values are supplied (no placeholders on the live site).
 };
