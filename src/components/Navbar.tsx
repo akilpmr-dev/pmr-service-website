@@ -20,11 +20,11 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <nav
-        className={`transition-all duration-300 ${
-          scrolled ? "glass shadow-xl shadow-black/30" : "bg-transparent"
+        className={`border-b transition-[background-color,box-shadow,border-color,backdrop-filter] duration-500 ease-out ${
+          scrolled ? "glass border-white/10 shadow-xl shadow-black/30" : "border-transparent bg-transparent"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
+        <div className={`mx-auto flex max-w-7xl items-center justify-between px-6 transition-[padding] duration-500 ease-out ${scrolled ? "py-2.5" : "py-3.5"}`}>
           <Logo />
           <ul className="hidden items-center gap-4 xl:gap-8 lg:flex">
             {navLinks.map((l) => (
@@ -46,7 +46,7 @@ export default function Navbar() {
             )}
             <a
               href="#register"
-              className="bg-brand-gradient rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:shadow-indigo-500/50 hover:brightness-110"
+              className="btn bg-brand-gradient rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 hover:shadow-indigo-500/50 hover:brightness-110"
             >
               Register now
             </a>

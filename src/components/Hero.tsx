@@ -1,6 +1,6 @@
 import { ArrowRight, BadgeCheck, ClipboardCheck, IdCard, IndianRupee, Monitor, Search, Users } from "lucide-react";
 import { product } from "@/config/product";
-import Reveal from "./Reveal";
+import Enter from "./Enter";
 
 const badges = [
   { icon: Users, label: "Three partner levels" },
@@ -14,43 +14,43 @@ export default function Hero() {
     <section id="top" className="relative overflow-hidden pt-32 pb-20 sm:pt-40 lg:pb-28">
       {/* Background */}
       <div className="grid-bg pointer-events-none absolute inset-0" />
-      <div className="animate-pulse-glow pointer-events-none absolute -left-40 top-10 h-[32rem] w-[32rem] rounded-full bg-blue-600/30 blur-[120px]" />
-      <div className="animate-pulse-glow pointer-events-none absolute -right-40 top-40 h-[30rem] w-[30rem] rounded-full bg-purple-600/30 blur-[120px] [animation-delay:2s]" />
+      <div className="animate-glow-drift glow-layer pointer-events-none absolute -left-40 top-10 h-[32rem] w-[32rem] rounded-full bg-blue-600/30 blur-[120px]" />
+      <div className="animate-glow-drift glow-layer pointer-events-none absolute -right-40 top-40 h-[30rem] w-[30rem] rounded-full bg-purple-600/30 blur-[120px] [animation-delay:-9s]" />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 lg:grid-cols-[1.1fr_1fr]">
         <div>
-          <Reveal>
+          <Enter>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-slate-300 backdrop-blur">
               <Monitor className="h-3.5 w-3.5 text-purple-300" aria-hidden />
               {product.type} · Version {product.version}
             </span>
-          </Reveal>
-          <Reveal delay={100}>
+          </Enter>
+          <Enter delay={80}>
             <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
               Grow your business with <span className="text-gradient">PMR SERVICE</span> eSevai software
             </h1>
-          </Reveal>
-          <Reveal delay={200}>
+          </Enter>
+          <Enter delay={160}>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-400">
               {product.name} is Windows desktop software for eSevai centres, with PDF, photo, signature, receipt, ID card and document tools. Join as a Retailer, Distributor or Super Distributor: pay the registration amount by UPI, submit your details and track your registration online.
             </p>
-          </Reveal>
-          <Reveal delay={300} className="mt-9 flex flex-col gap-4 sm:flex-row">
+          </Enter>
+          <Enter delay={240} className="mt-9 flex flex-col gap-4 sm:flex-row">
             <a
               href="#plans"
-              className="bg-brand-gradient group inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 font-semibold text-white shadow-xl shadow-indigo-600/30 transition hover:shadow-indigo-500/50 hover:brightness-110"
+              className="btn bg-brand-gradient group inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 font-semibold text-white shadow-xl shadow-indigo-600/30 hover:shadow-indigo-500/50 hover:brightness-110"
             >
               Get started
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </a>
             <a
               href="#tools"
-              className="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/5 px-7 py-3.5 font-semibold text-white backdrop-blur transition hover:border-white/30 hover:bg-white/10"
+              className="btn inline-flex items-center justify-center rounded-full border border-white/15 bg-white/5 px-7 py-3.5 font-semibold text-white backdrop-blur hover:border-white/30 hover:bg-white/10"
             >
               View software tools
             </a>
-          </Reveal>
-          <Reveal delay={400} className="mt-10 grid max-w-xl grid-cols-2 gap-3">
+          </Enter>
+          <Enter delay={320} className="mt-10 grid max-w-xl grid-cols-2 gap-3">
             {badges.map(({ icon: Icon, label }) => (
               <div key={label} className="flex items-center gap-2.5 text-sm text-slate-300">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-500/15 text-indigo-300">
@@ -59,11 +59,11 @@ export default function Hero() {
                 {label}
               </div>
             ))}
-          </Reveal>
+          </Enter>
         </div>
 
         {/* Example registration card (illustration of the documented flow, §5 and §9) */}
-        <Reveal delay={250} className="relative mx-auto w-full max-w-md lg:max-w-none">
+        <Enter delay={200} className="relative mx-auto w-full max-w-md lg:max-w-none">
           <div className="animate-float gradient-border relative rounded-3xl p-6 shadow-2xl shadow-indigo-900/40">
             <div className="flex items-center justify-between">
               <div>
@@ -98,7 +98,7 @@ export default function Hero() {
               <IdCard className="h-4 w-4 text-indigo-300" /> PMRC-00012
             </p>
           </div>
-        </Reveal>
+        </Enter>
       </div>
     </section>
   );
