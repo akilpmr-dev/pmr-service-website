@@ -153,7 +153,8 @@ test("duplicate UTR is refused and creates nothing", async ({ page }) => {
 test("status: pending; another mobile number sees nothing; approval generates the Partner ID; rejection shows the reason", async ({ page }) => {
   await openSite(page, "#status");
   await checkStatus(page, made.retailer.ref, made.retailer.phone);
-  await expect(page.locator("#status [role=status]")).toContainText("Pending");
+  await expect(page.locator("#status [role=status]")).toContainText("Pending Verification");
+  await expect(page.getByRole("button", { name: /download pmr services app/i })).toHaveCount(0);
 
   // someone else's reference with a different mobile number: nothing is revealed
   await checkStatus(page, made.retailer.ref, made.distributor.phone);
@@ -165,9 +166,9 @@ test("status: pending; another mobile number sees nothing; approval generates th
     expect(a.status).toBe("completed");
     expect(a.partner_code).toMatch(/^[A-Z]{2,5}-\d{4,6}$/);
     await checkStatus(page, made[t].ref, made[t].phone);
-    const card = page.locator("#status [role=status]");
-    await expect(card).toContainText("Completed");
-    await expect(card).toContainText(a.partner_code);
+    const card = page.getByTestId("approved-card");
+    await expect(card).toContainText(/registration approved/i);
+    await expect(card.getByTestId("partner-id")).toHaveText(a.partner_code);
     await expect(card).toContainText(LABEL[t]);
   }
 

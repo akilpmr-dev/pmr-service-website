@@ -92,3 +92,33 @@ describe("configuration", () => {
     expect([cfg.onlineRegistrationReady(), cfg.statusCheckReady()]).toEqual([false, false]);
   });
 });
+
+describe("approved-partner app download", () => {
+  const input = { reference: "PIR-000042", phone: "9876543210", turnstile_token: "tok" };
+  it("sends ONLY reference, mobile and the Turnstile token: no approval flag from the browser", async () => {
+    const { api } = await load();
+    const f = reply(200, { ok: true, data: { url: "https://release-assets.githubusercontent.com/x?se=2026", expires_at: "2026-12-23T12:05:00Z", version: "2.3.4", file_name: "PMR-SERVICES-Setup-2.3.4-x64.exe" } });
+    vi.stubGlobal("fetch", f);
+    const d = await api.requestAppDownload(input);
+    expect(d.url).toMatch(/^https:\/\//);
+    const [, init] = f.mock.calls[0];
+    expect(JSON.parse(init.body)).toEqual({ action: "app_download", turnstile_token: "tok", reference: "PIR-000042", phone: "9876543210" });
+  });
+  it("refusals keep their server code and get a clear message; nothing is downloaded", async () => {
+    const { api } = await load();
+    for (const [status, code, text] of [[403, "DOWNLOAD_NOT_ALLOWED", /only after your registration is approved/], [503, "DOWNLOAD_UNAVAILABLE", /not available right now/], [404, "NOT_FOUND", /No registration found/]] as const) {
+      vi.stubGlobal("fetch", reply(status, { ok: false, code, message: code === "NOT_FOUND" ? "No registration found for this reference number and mobile number." : "x" }));
+      const e = await api.requestAppDownload(input).catch((x) => x);
+      expect(e).toBeInstanceOf(api.PartnerApiError);
+      expect(e.code).toBe(code);
+      expect(api.describeError(e)).toMatch(text);
+    }
+  });
+  it("a reply without a valid HTTPS link is refused", async () => {
+    const { api } = await load();
+    for (const url of ["http://x/a.exe", "javascript:alert(1)", "", null, "not a url"]) {
+      vi.stubGlobal("fetch", reply(200, { ok: true, data: { url, expires_at: "x", version: "2.3.4", file_name: "a" } }));
+      await expect(api.requestAppDownload(input)).rejects.toMatchObject({ code: "BAD_RESPONSE" });
+    }
+  });
+});

@@ -46,6 +46,10 @@ export const faqs = [
     a: "Once your registration is completed, PMR SERVICES sends your login details on WhatsApp. You'll be asked to set a new password the first time you sign in. This website never asks for or shows your password.",
   },
   {
+    q: "How do I download the PMR SERVICES app?",
+    a: "The app is only for approved partners. Once PMR SERVICES has approved your registration and your Partner ID is ready, open Track your registration, enter your reference number and mobile number, and use the Download PMR SERVICES App button shown there. The download link is created for you after the check and stops working after a short time.",
+  },
+  {
     q: "What if my registration is rejected?",
     a: "The status check shows the reason. You can then submit a new registration, and the UTR from a rejected payment can be used again. Only one open application is allowed per mobile number and partner type.",
   },
@@ -54,7 +58,6 @@ export const faqs = [
 export const navLinks = [
   { href: "#tools", label: "Tools" },
   { href: "#platform-features", label: "Features" },
-  { href: "#download", label: "Download" },
   { href: "#partners", label: "Partners" },
   { href: "#how-it-works", label: "How it works" },
   { href: "#plans", label: "Plans" },

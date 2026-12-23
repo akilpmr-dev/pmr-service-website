@@ -2,12 +2,12 @@
 import { expect, test } from "@playwright/test";
 import { LABEL, openSite, QR_SIZE, qrImages, staging, TYPES, watchErrors } from "./helpers";
 
-test("layout fits the screen; menu, download and registration work", async ({ page }, ti) => {
+test("layout fits the screen; menu and registration work; no public download", async ({ page }, ti) => {
   await staging(page, { op: "open", open: true });
   const errors = watchErrors(page);
   await openSite(page);
   const w = page.viewportSize()!.width;
-  for (const id of ["#tools", "#platform-features", "#download", "#partners", "#how-it-works", "#plans", "#register", "#status", "#faq"]) {
+  for (const id of ["#tools", "#platform-features", "#partners", "#how-it-works", "#plans", "#register", "#status", "#faq"]) {
     await page.locator(id).scrollIntoViewIfNeeded();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${ti.project.name} ${id}`).toBeLessThanOrEqual(0);
@@ -22,11 +22,8 @@ test("layout fits the screen; menu, download and registration work", async ({ pa
     await page.locator("header").getByRole("link", { name: "Register" }).last().click();
     await expect(page.locator("#register")).toBeInViewport({ ratio: 0.05 });
   }
-  const dl = page.locator("#download a");
-  await dl.scrollIntoViewIfNeeded();
-  const box = (await dl.boundingBox())!;
-  expect(box.width).toBeLessThanOrEqual(w);
-  expect(box.height).toBeGreaterThanOrEqual(44); // comfortable touch target
+  await expect(page.locator("#download")).toHaveCount(0);
+  await expect(page.locator('a[href="#download"]')).toHaveCount(0);
 
   for (const t of TYPES) {
     await page.locator("#register").getByRole("radio", { name: new RegExp(`^${LABEL[t]}`) }).click();
