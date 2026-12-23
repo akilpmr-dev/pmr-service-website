@@ -2,7 +2,6 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import SoftwareTools from "@/components/SoftwareTools";
 import PlatformFeatures from "@/components/PlatformFeatures";
-import DownloadCenter from "@/components/DownloadCenter";
 import Features from "@/components/Features";
 import HowItWorks from "@/components/HowItWorks";
 import Plans from "@/components/Plans";
@@ -40,7 +39,6 @@ export default function Home() {
         <Hero />
         <SoftwareTools />
         <PlatformFeatures />
-        <DownloadCenter />
         <Features />
         <HowItWorks />
         <Plans />

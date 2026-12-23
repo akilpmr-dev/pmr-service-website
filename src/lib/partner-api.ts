@@ -198,6 +198,30 @@ export async function checkStatus(input: { reference: string; phone: string; tur
   });
 }
 
+/** Reply of the app download action: a short-lived link, created only after the server re-checks the application. */
+export type AppDownload = { url: string; expires_at: string; version: string; file_name: string };
+
+/**
+ * Approved partners only: ask the server for a short-lived installer link. The server re-checks the reference, the
+ * registered mobile number, Turnstile, the rate limit and that the application is COMPLETED with a Partner ID. Nothing
+ * the browser sends can mark an application as approved.
+ */
+export async function requestAppDownload(input: { reference: string; phone: string; turnstile_token: string }): Promise<AppDownload> {
+  const d = await send<AppDownload>({
+    method: "POST",
+    headers: { ...baseHeaders(), "content-type": "application/json" },
+    body: JSON.stringify({ action: "app_download", turnstile_token: input.turnstile_token, reference: input.reference, phone: input.phone }),
+  });
+  let ok = false;
+  try {
+    ok = typeof d?.url === "string" && new URL(d.url).protocol === "https:";
+  } catch {
+    ok = false;
+  }
+  if (!ok) throw new PartnerApiError(502, "BAD_RESPONSE", "The download link could not be created. Please try again.");
+  return d;
+}
+
 /** Visitor-friendly text for an error, by HTTP status / code (§8, §15). */
 export function describeError(e: unknown): string {
   if (!(e instanceof PartnerApiError)) return "Something went wrong. Please try again later.";
@@ -212,6 +236,10 @@ export function describeError(e: unknown): string {
       return e.message;
     case "REGISTRATION_CLOSED":
       return "Online registration is closed right now. Please don't make any payment.";
+    case "DOWNLOAD_NOT_ALLOWED":
+      return "The app can be downloaded only after your registration is approved and your Partner ID is ready.";
+    case "DOWNLOAD_UNAVAILABLE":
+      return "The app download is not available right now. Please try again later or contact PMR SERVICES on WhatsApp.";
   }
   if (e.httpStatus === 503) return "Online registration is not available right now. Please try again later.";
   // §15: server `message` text is safe to show as it is.

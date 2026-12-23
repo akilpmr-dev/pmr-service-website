@@ -2,8 +2,8 @@
 import { expect, test } from "@playwright/test";
 import { openSite, staging, watchErrors } from "./helpers";
 
-
-const INSTALLER = "https://github.com/pmr-services/pmr-services-releases/releases/download/v2.3.4/PMR-SERVICES-Setup-2.3.4-x64.exe";
+/** Anything that would let a visitor download the installer without approval. */
+const INSTALLER_PATTERNS = [/releases\/download/i, /pmr-services-releases/i, /PMR-SERVICES-Setup/i, /\.exe\b/i, /github\.com\/pmr-services/i, /release-assets\.githubusercontent/i];
 
 test("every in-page link points at a section that exists; every nav link scrolls to it", async ({ page }) => {
   await openSite(page);
@@ -20,18 +20,35 @@ test("every in-page link points at a section that exists; every nav link scrolls
   }
 });
 
-test("external links are safe and real; download button is the verified installer", async ({ page }) => {
+test("external links are safe and real; there is no public download anywhere", async ({ page }) => {
   await openSite(page);
   const ext = await page.locator('a[href^="http"]').evaluateAll((as) => as.map((a) => ({ href: a.getAttribute("href")!, target: a.getAttribute("target"), rel: a.getAttribute("rel") })));
   for (const a of ext) {
-    expect(a.href).toMatch(/^https:\/\/(wa\.me\/919345304355|github\.com\/pmr-services\/pmr-services-releases\/releases\/download\/|www\.instagram\.com\/akil_pmr\/)/);
+    expect(a.href).toMatch(/^https:\/\/(wa\.me\/919345304355|www\.instagram\.com\/akil_pmr\/)/);
     if (a.target === "_blank") expect(a.rel).toContain("noopener");
   }
-  const dl = page.locator("#download a");
-  await expect(dl).toHaveCount(1);
-  await expect(dl).toHaveText("Download PMR SERVICES for Windows");
-  await expect(dl).toHaveAttribute("href", INSTALLER);
-  await expect(page.locator("#download")).not.toContainText("releases/tag");
+  await expect(page.locator("#download")).toHaveCount(0);
+  await expect(page.locator('a[href="#download"], a[download], a[href$=".exe"]')).toHaveCount(0);
+  await expect(page.locator("header")).not.toContainText(/download/i);
+  await expect(page.locator("footer")).not.toContainText(/download/i);
+  // no download button anywhere outside Track your registration (which shows one only after server approval)
+  const buttons = await page.locator("a, button").evaluateAll((els) => els.filter((e) => /download/i.test(e.textContent || "") && !e.closest("#status") && !e.closest("#faq")).map((e) => e.outerHTML.slice(0, 120)));
+  expect(buttons).toEqual([]);
+});
+
+test("no installer link in the website HTML or any of its JavaScript", async ({ page }) => {
+  const scripts = new Set<string>();
+  page.on("response", (r) => { if (/\.js(\?|$)/.test(r.url()) && r.url().startsWith("http://localhost:3100")) scripts.add(r.url()); });
+  await openSite(page);
+  for (let y = 0; y < 30; y++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(40); }
+  await page.waitForLoadState("networkidle");
+  const html = await (await page.request.get("/")).text();
+  for (const p of INSTALLER_PATTERNS) expect(html, String(p)).not.toMatch(p);
+  expect(scripts.size).toBeGreaterThan(3);
+  for (const s of scripts) {
+    const js = await (await page.request.get(s)).text();
+    for (const p of INSTALLER_PATTERNS) expect(js, `${s} ${p}`).not.toMatch(p);
+  }
 });
 
 test("no console errors, no broken images, no placeholder text", async ({ page }) => {

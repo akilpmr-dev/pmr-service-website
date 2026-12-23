@@ -58,6 +58,7 @@ export const integration = {
 export const TURNSTILE_ACTIONS = {
   registration: "partner_registration",
   status: "partner_status",
+  download: "partner_download",
 } as const;
 
 /**

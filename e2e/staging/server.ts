@@ -16,6 +16,13 @@
 //                          → existing create_login → sa_finish_partner_id_payment
 //   reject {reference, reason} – sa_decline_partner_id_payment (portal "Reject payment")
 //   qr_remove / qr_upload {type} – Admin Portal "remove QR" / "upload QR" for one type
+//   set_state {reference, status, partner_code} – TEST FIXTURE ONLY: put a registration into a state the portal can't
+//                          easily produce (e.g. completed without a Partner ID) to prove the download is refused
+//   reset_rate           – clear the hourly rate-limit counters (browser tests all come from one address)
+//   installer_ttl {ms}   – lifetime of the installer links (expired-link test)
+//
+// App download (approved partners): the REAL app_download action, with a stand-in for the private GitHub asset host.
+// /__asset/<file>?sig=…&exp=… serves a small fake installer only with a signature it issued and before expiry.
 const dir = Deno.env.get('PMR_PLATFORM_DIR');
 if (!dir) throw new Error('Set PMR_PLATFORM_DIR to the pmr-esevai-platform checkout');
 const base = new URL(dir.replace(/\/?$/, '/'), 'file:///');
@@ -69,7 +76,18 @@ const authAdmin = {
   async deleteUser(id: string) { await pg.query('delete from auth.users where id = $1', [id]); return {}; },
   async deleteFactors() { return {}; },
 };
-const deps = { db, auth, files, turnstile, pepper: TEST_PEPPER, keyEncKey, websiteOrigins: [WEBSITE_ORIGIN], adminOrigins: [], turnstileHostnames: [new URL(WEBSITE_ORIGIN).hostname] };
+// ---- private installer stand-in (GitHub private release asset → short-lived signed link)
+const issued = new Map<string, number>();     // signature → expiry
+let installerTtl = 5 * 60_000;
+const INSTALLER = new TextEncoder().encode('MZ fake PMR SERVICES installer for browser tests');
+const installer = {
+  async link(version: string) {
+    const sig = crypto.randomUUID(), exp = Date.now() + installerTtl; issued.set(sig, exp);
+    const file = `PMR-SERVICES-Setup-${version}-x64.exe`;
+    return { url: `${baseUrl}/__asset/${file}?sig=${sig}&exp=${exp}`, expires_at: new Date(exp).toISOString(), file_name: file };
+  },
+};
+const deps = { installer, db, auth, files, turnstile, pepper: TEST_PEPPER, keyEncKey, websiteOrigins: [WEBSITE_ORIGIN], adminOrigins: [], turnstileHostnames: [new URL(WEBSITE_ORIGIN).hostname] };
 const handlers = { true: createPartnerIdHandler({ ...deps, registrationOpen: true }), false: createPartnerIdHandler({ ...deps, registrationOpen: false }) };
 const platform = createPlatformHandler({ db, auth, pepper: TEST_PEPPER, allowedOrigins: [], authAdmin, keyEncKey, files });
 
@@ -108,6 +126,13 @@ for (const t of Object.keys(QR_SIZE)) {
   if (r.status !== 200) throw new Error('qr_upload ' + t + ': ' + JSON.stringify(r.body));
 }
 
+// one published desktop release (as the Super Admin publishes it in the Admin Portal)
+{
+  const rel = await asRole(pg, 'authenticated', `select public.sa_save_release(p_id => null, p => $1::jsonb) as r`, [JSON.stringify({ version: '2.3.4', title: 'Staging', notes: 'Staging',
+    update_type: 'optional', sha256: 'c'.repeat(64), installer_url: 'https://github.com/pmr-services/pmr-services-releases/releases/download/v2.3.4/PMR-SERVICES-Setup-2.3.4-x64.exe' })], sa.id, 'aal2');
+  await asRole(pg, 'authenticated', `select public.sa_publish_release(p_id => $1) as r`, [rel[0].r.id], sa.id, 'aal2');
+}
+
 async function idOf(reference: string) {
   const r = await pg.query<{ id: string; partner_type: string }>('select id, partner_type from public.partner_id_payments where reference = $1', [reference]);
   if (!r.rows[0]) throw new Error('no payment ' + reference); return r.rows[0];
@@ -130,6 +155,18 @@ async function control(b: Record<string, any>) {
     case 'reject': { const { id } = await idOf(b.reference); return await as('sa_decline_partner_id_payment', { p_id: id, p: { note: b.reason, payment_received: false } }); }
     case 'qr_remove': return (await call(handlers.true, { action: 'qr_remove', partner_type: b.type })).body;
     case 'qr_upload': return (await call(handlers.true, { action: 'qr_upload', partner_type: b.type, file_b64: b64(await png(QR_SIZE[b.type], COLORS[b.type])) }, true)).body;
+    case 'set_state': {
+      await pg.exec('set session_replication_role = replica');
+      try {
+        await pg.query(`update public.partner_id_payments set status = $2, partner_code = $3,
+          account_id = case when $2 in ('approved','completed') then coalesce(account_id, gen_random_uuid()) end,
+          login_user_id = case when $2 = 'completed' then coalesce(login_user_id, gen_random_uuid()) end,
+          completed_at = case when $2 = 'completed' then coalesce(completed_at, now()) end where reference = $1`, [b.reference, b.status, b.partner_code ?? null]);
+      } finally { await pg.exec('set session_replication_role = origin'); }
+      return { ok: true };
+    }
+    case 'reset_rate': await pg.exec('delete from public.partner_id_public_hits'); return { ok: true };   // test-only: fresh hourly limits
+    case 'installer_ttl': installerTtl = Number(b.ms); return { ttl: installerTtl };
     default: throw new Error('unknown op');
   }
 }
@@ -139,6 +176,12 @@ Deno.serve({ hostname: '127.0.0.1', port: PORT, ...(CERT && KEY ? { cert: Deno.r
   if (url.pathname.startsWith('/__files/')) {
     const s = signed.get(url.pathname.slice(9)); const f = s && s.until > Date.now() ? stored.get(s.key) : undefined;
     return f ? new Response(f.bytes, { headers: { 'content-type': f.type, 'cache-control': 'no-store' } }) : new Response('expired', { status: 400 });
+  }
+  if (url.pathname.startsWith('/__asset/')) {   // private asset host: signed + unexpired only
+    const sig = url.searchParams.get('sig') ?? '', exp = issued.get(sig);
+    if (exp === undefined || String(exp) !== url.searchParams.get('exp')) return new Response('Not Found', { status: 404 });
+    if (Date.now() > exp) return new Response('Request has expired', { status: 403 });
+    return new Response(INSTALLER, { headers: { 'content-type': 'application/octet-stream', 'content-disposition': `attachment; filename="${url.pathname.slice(9)}"`, 'cache-control': 'no-store' } });
   }
   if (url.pathname === '/functions/v1/partner-id') return handlers[String(open) as 'true' | 'false'](req);
   if (url.pathname === '/__e2e' && req.method === 'POST') {

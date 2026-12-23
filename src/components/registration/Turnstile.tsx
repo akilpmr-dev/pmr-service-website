@@ -61,7 +61,7 @@ function loadScript(): Promise<void> {
 export type TurnstileHandle = { reset: () => void };
 
 type Props = {
-  action: "partner_registration" | "partner_status";
+  action: "partner_registration" | "partner_status" | "partner_download";
   onToken: (token: string | null) => void;
 };
 
